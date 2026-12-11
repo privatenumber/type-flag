@@ -151,16 +151,19 @@ Custom parsers are also useful for richer values:
 
 ```ts
 const EnvAssignment = (value: string) => {
-    const [key, rawValue = true] = value.split('=')
-    return { [key]: rawValue }
+    const separator = value.indexOf('=')
+    if (separator === -1) {
+        return { [value]: true }
+    }
+    return { [value.slice(0, separator)]: value.slice(separator + 1) }
 }
 
 const parsed = typeFlag({
     env: [EnvAssignment]
 })
 
-// $ my-script --env.TOKEN=abc --env.CI
-parsed.flags.env // Array<Record<string, string | boolean>>
+// $ my-script --env.LABEL=a=b --env.CI
+parsed.flags.env // [{ LABEL: 'a=b' }, { CI: true }]
 ```
 
 ### Standard Schema (Zod, Valibot, ArkType)
