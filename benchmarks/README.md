@@ -13,6 +13,8 @@ pnpm -C benchmarks run size
 
 Mitata compares the built checkout, the npm release pinned to `type-flag@5.0.0-beta.28`, minimist, arg, and mri. Each parser gets eight argv tokens for a string flag, a valueless boolean flag, a number passed by short alias, and three positional arguments. The 32-flag run adds 29 unused boolean definitions to the same workload. Minimist and mri infer numbers from tokens.
 
+Each parser and schema size runs in a fresh Node process. In a shared process on Node 24.13.1, even identical beta.28 builds measured 1.62 and 1.91 microseconds per parse with three flags. Swapping the imports still favored the first case.
+
 The harness checks both samples before timing and alternates between them during timing. Each iteration includes a fresh argv copy and consumes the full result. Each parser uses its own result shape and does its normal per-call setup. mri also gets a fresh alias map because it modifies that map during parsing.
 
 ## Bundle size

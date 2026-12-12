@@ -6,8 +6,8 @@ Tracked maintainer references for the conventions and decisions that shape type-
 
 | Folder | Owns |
 | --- | --- |
-| [argv](./argv/README.md) | Reproducible parser comparisons, adapter differences and versioned results |
-| [type-flag](./type-flag/README.md) | Consumer requirements and the reasons behind parsing decisions |
+| [argv](./argv/README.md) | Nine-parser survey, adapter differences and versioned results |
+| [type-flag](./type-flag/README.md) | Consumer requirements, parsing decisions and the [dash-prefixed value comparison](./type-flag/dash-prefixed-values.md) |
 
 ## Evidence
 

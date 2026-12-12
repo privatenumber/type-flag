@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import process from 'node:process';
 import arg from 'arg';
 import minimist from 'minimist';
 import {
-	bench, do_not_optimize, run, summary,
+	bench, do_not_optimize, run,
 } from 'mitata';
 import mri from 'mri';
 import { typeFlag } from 'type-flag';
@@ -90,20 +92,26 @@ for (const flagCount of [3, 32]) {
 		},
 	];
 
-	summary(() => {
-		for (const { name, parse, read } of cases) {
-			for (const { argv, expected } of samples) {
-				assert.deepEqual(read(parse(argv.slice())), expected, name);
-			}
-
-			let index = 0;
-			bench(`${name} (${flagCount} flags)`, () => {
-				const { argv } = samples[index];
-				index = 1 - index;
-				do_not_optimize(parse(argv.slice()));
-			});
+	for (const { name, parse, read } of cases) {
+		const label = `${name} (${flagCount} flags)`;
+		// In a shared process, even identical builds favored the first case.
+		if (!process.argv[2]) {
+			execFileSync(process.execPath, [process.argv[1], label], { stdio: 'inherit' });
+			continue;
 		}
-	});
-}
+		if (process.argv[2] !== label) {
+			continue;
+		}
+		for (const { argv, expected } of samples) {
+			assert.deepEqual(read(parse(argv.slice())), expected, name);
+		}
 
-await run();
+		let index = 0;
+		bench(label, () => {
+			const { argv } = samples[index];
+			index = 1 - index;
+			do_not_optimize(parse(argv.slice()));
+		});
+		await run({ throw: true });
+	}
+}
