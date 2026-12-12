@@ -3,7 +3,7 @@ on:
   push:
     branches: [develop]
   pull_request:
-    branches: [master, develop, next, beta]
+    branches: [master, develop, next, beta, "redesign/*"]
 
 jobs:
   test:
