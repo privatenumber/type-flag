@@ -3,7 +3,6 @@
  * types plus the runtime helpers type-flag uses to detect and adapt schemas.
  * The spec is vendored rather than depended on to keep type-flag zero-dependency.
  */
-import type { TypeFunction } from './types.ts';
 
 /**
  * Minimal vendored subset of the Standard Schema spec, v1. Mirrors
@@ -78,13 +77,15 @@ export const isStandardSchema = (
  * Flag parsing is synchronous, so schemas that validate asynchronously throw.
  * On validation failure, throws the first issue's message.
  */
-export const schemaToParser = (
-	schema: StandardSchemaV1,
-): TypeFunction => (
+export const schemaToParser = <Output>(
+	schema: StandardSchemaV1<unknown, Output>,
+) => (
 	(value: string) => {
 		const result = schema['~standard'].validate(value);
 
-		if (result instanceof Promise) {
+		if ('then' in result) {
+			// Validation has already started. A late rejection must not escape the synchronous error.
+			result.catch(() => {});
 			throw new TypeError('Async schemas are not supported');
 		}
 

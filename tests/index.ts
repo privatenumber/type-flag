@@ -7,4 +7,5 @@ describe('type-flag', () => {
 	import('./specs/standard-schema.ts');
 	import('./specs/scan.ts');
 	import('./specs/parser.ts');
+	import('./specs/extensions.ts');
 });

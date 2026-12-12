@@ -1,7 +1,7 @@
 import { scan, type Option, type Token } from './scan.ts';
 import { flagNameToKebab } from './utils.ts';
 
-type Converter = (value: string) => unknown;
+type Converter = ((value: string) => unknown) & { readonly '~standard'?: never };
 type Input = Converter | readonly [Converter];
 type Config = {
 	readonly type: Input;
@@ -31,6 +31,12 @@ type Parsed<Flags extends Schema> = {
 	[Name in Exclude<keyof Flags, RequiredNames<Flags>>]?: Output<InputOf<Flags[Name]>>;
 };
 
+export type Prepared<Flags extends Schema> = {
+	readonly options: ReadonlyMap<string, Field>;
+	readonly defaults: readonly Field[];
+	readonly schema: Flags;
+};
+
 type Field = Option & {
 	readonly convert: Converter;
 	readonly multiple: boolean;
@@ -38,6 +44,16 @@ type Field = Option & {
 };
 
 const isShort = (name: string) => /^.$/u.test(name);
+
+const parseBoolean = (value: string) => {
+	if (value === 'true') {
+		return true;
+	}
+	if (value === 'false') {
+		return false;
+	}
+	throw new TypeError('Expected true or false');
+};
 
 const prepareField = (name: string, definition: Definition) => {
 	const config: Config = typeof definition === 'object' && 'type' in definition
@@ -52,14 +68,14 @@ const prepareField = (name: string, definition: Definition) => {
 	return {
 		name,
 		alias,
-		convert,
+		convert: convert === Boolean ? parseBoolean : convert,
 		multiple,
 		takesValue: convert !== Boolean,
 		fallback: config.default,
 	};
 };
 
-const prepare = (schema: Schema) => {
+export const prepareFlags = <const Flags extends Schema>(schema: Flags): Prepared<Flags> => {
 	const options = new Map<string, Field>();
 	const defaults: Field[] = [];
 	const register = (spelling: string, field: Field) => {
@@ -91,6 +107,7 @@ const prepare = (schema: Schema) => {
 		}
 	}
 	return {
+		schema,
 		options,
 		defaults,
 	};
@@ -101,13 +118,7 @@ type Known = Extract<Token, { name: string }>;
 const convertValue = (token: Known, convert: Converter) => {
 	const { value } = token;
 	if (token.kind === 'switch') {
-		if (value === undefined || value === 'true') {
-			return true;
-		}
-		if (value === 'false') {
-			return false;
-		}
-		throw new TypeError('Expected true or false');
+		return convert(value ?? 'true');
 	}
 	if (value === undefined) {
 		throw new TypeError('Missing value');
@@ -134,46 +145,52 @@ const assign = (flags: Record<string, unknown>, field: Field, token: Known) => {
 	}
 };
 
-export const createParser = <const Flags extends Schema>(schema: Flags) => {
-	const grammar = prepare(schema);
-	return (args: readonly string[]) => {
-		const flags: Record<string, unknown> = Object.create(null);
-		const positionals: string[] = [];
-		const unknown: Extract<Token, { kind: 'unknown' }>[] = [];
-		let rest: string[] = [];
-		for (const token of scan(args, grammar)) {
-			switch (token.kind) {
-				case 'argument': {
-					positionals.push(token.raw);
-					break;
-				}
-				case 'end': {
-					rest = args.slice(token.index + 1);
-					break;
-				}
-				case 'unknown': {
-					unknown.push(token);
-					break;
-				}
-				default: {
-					assign(flags, grammar.options.get(token.spelling)!, token);
-				}
+export const parseTokens = <Flags extends Schema>(
+	grammar: Prepared<Flags>,
+	args: readonly string[],
+	tokens: Iterable<Token> = scan(args, grammar),
+) => {
+	const flags: Record<string, unknown> = Object.create(null);
+	const positionals: string[] = [];
+	const unknown: Extract<Token, { kind: 'unknown' }>[] = [];
+	let rest: string[] = [];
+	for (const token of tokens) {
+		switch (token.kind) {
+			case 'argument': {
+				positionals.push(token.raw);
+				break;
+			}
+			case 'end': {
+				rest = args.slice(token.index + 1);
+				break;
+			}
+			case 'unknown': {
+				unknown.push(token);
+				break;
+			}
+			default: {
+				assign(flags, grammar.options.get(token.spelling)!, token);
 			}
 		}
-		for (const { name, fallback } of grammar.defaults) {
-			if (!Object.hasOwn(flags, name)) {
-				flags[name] = typeof fallback === 'function'
-					? fallback()
-					: (fallback === undefined ? [] : fallback);
-			}
+	}
+	for (const { name, fallback } of grammar.defaults) {
+		if (!Object.hasOwn(flags, name)) {
+			flags[name] = typeof fallback === 'function'
+				? fallback()
+				: (fallback === undefined ? [] : fallback);
 		}
-		return {
-			flags: flags as { [Name in keyof Parsed<Flags>]: Parsed<Flags>[Name] },
-			positionals,
-			rest,
-			unknown,
-		};
+	}
+	return {
+		flags: flags as { [Name in keyof Parsed<Flags>]: Parsed<Flags>[Name] },
+		positionals,
+		rest,
+		unknown,
 	};
+};
+
+export const createParser = <const Flags extends Schema>(schema: Flags) => {
+	const grammar = prepareFlags(schema);
+	return (args: readonly string[]) => parseTokens(grammar, args);
 };
 
 export const typeFlag = <const Flags extends Schema>(schema: Flags, args: readonly string[]) => (
