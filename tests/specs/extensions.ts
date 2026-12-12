@@ -4,10 +4,9 @@ import { expectTypeOf } from 'expect-type';
 import { describe, test } from 'manten';
 import * as v from 'valibot';
 import * as z from 'zod';
-import { withNegation } from '../../src/negation.ts';
-import { parseTokens, prepareFlags, typeFlag } from '../../src/parser.ts';
-import { scan, type Token } from '../../src/scan.ts';
-import { schemaToParser } from '../../src/standard-schema.ts';
+import {
+	parseTokens, prepareFlags, scan, schemaToParser, typeFlag, withNegation, type Token,
+} from '#type-flag';
 
 describe('extensions', () => {
 	test('routes before conversion and preserves child argument indices', () => {

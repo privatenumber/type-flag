@@ -1,6 +1,6 @@
 # Dash-prefixed flag values
 
-This note describes the published beta. The [internal scanner](./requirements.md#internal-scanner) takes dash-prefixed values except `--`, so a literal value cannot turn into a switch when the schema changes.
+This note describes the published beta. The [scanner](./requirements.md#scanner) takes dash-prefixed values except `--`, so a literal value cannot turn into a switch when the schema changes.
 
 Last verified 2026-11-04 against type-flag [`v5.0.0-beta.19`](https://github.com/privatenumber/type-flag/tree/v5.0.0-beta.19).
 
@@ -106,7 +106,7 @@ Commander kept greedy required option-arguments. In v14 it added a negative-numb
 
 ## Decision
 
-type-flag accepts a token as a flag's value when the flag expects a value, the token matches `/^-\d/`, and not every character after the dash is a defined flag ([#91](https://github.com/privatenumber/type-flag/issues/91), `isDashDigitValue` in [`src/argv-iterator.ts`](../../src/argv-iterator.ts)). The tests are in the "values starting with a negative number" suite of [`tests/specs/type-flag/parsing.ts`](../../tests/specs/type-flag/parsing.ts) and in [`tests/specs/get-flag/parsing.ts`](../../tests/specs/get-flag/parsing.ts).
+type-flag accepts a token as a flag's value when the flag expects a value, the token matches `/^-\d/`, and not every character after the dash is a defined flag ([#91](https://github.com/privatenumber/type-flag/issues/91), `isDashDigitValue` in [`src/argv-iterator.ts`](https://github.com/privatenumber/type-flag/blob/v5.0.0-beta.28/src/argv-iterator.ts)). The tests are in the "values starting with a negative number" suite of [`tests/specs/type-flag/parsing.ts`](https://github.com/privatenumber/type-flag/blob/v5.0.0-beta.28/tests/specs/type-flag/parsing.ts) and in [`tests/specs/get-flag/parsing.ts`](https://github.com/privatenumber/type-flag/blob/v5.0.0-beta.28/tests/specs/get-flag/parsing.ts).
 
 Rationale:
 

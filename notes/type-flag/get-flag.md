@@ -1,6 +1,6 @@
 # `getFlag` consistency with `typeFlag`
 
-Verified 2026-11-06 against the `getFlag` [parsing tests](../../tests/specs/get-flag/parsing.ts). The following decisions ship in the v5 beta:
+Verified 2026-11-06 against the `getFlag` [parsing tests](https://github.com/privatenumber/type-flag/blob/v5.0.0-beta.28/tests/specs/get-flag/parsing.ts). The following decisions ship in the v5 beta:
 
 - A scalar parser returns the last value and consumes all occurrences. This matches `typeFlag` and most surveyed parsers ([results](../argv/results.md#repeated-flags)). [POSIX Utility Syntax Guideline 11](https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/V1_chap12.html) recommends interpreting repeated options with option-arguments in command-line order; it does not itself prescribe last-wins. Calls that use the default argv each parse a fresh `process.argv.slice(2)`, so they do not affect each other.
 - Do not group extracted flags with flags another parser reads. Removing a matched alias preserves the other characters in order, but can change how a later parser interprets them: extracting `-q` from `-q-abc` leaves `--abc`. A remainder of exactly `--` is removed. See the [forwarding decision and remaining limitations](./flag-names.md#forwarding-hazard-partially-consumed-groups).

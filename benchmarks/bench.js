@@ -7,7 +7,7 @@ import {
 	bench, do_not_optimize, run,
 } from 'mitata';
 import mri from 'mri';
-import { typeFlag } from 'type-flag';
+import { createParser, typeFlag } from 'type-flag';
 import { typeFlag as publishedTypeFlag } from 'type-flag-beta';
 
 const samples = [
@@ -26,7 +26,9 @@ const samples = [
 	expected: [name, true, age, positionals],
 }));
 
-const readTypeFlag = ({ flags, _ }) => [flags.hello, flags.boolean, flags.age, [..._]];
+const readTypeFlag = ({ flags, positionals }) => [
+	flags.hello, flags.boolean, flags.age, positionals,
+];
 const readFlat = ({
 	hello, boolean, _, age,
 }) => [hello, boolean, age, _];
@@ -64,9 +66,14 @@ const cases = [3, 32].flatMap((flagCount) => {
 			read: readTypeFlag,
 		},
 		{
+			name: 'type-flag prepared',
+			parse: createParser(schema),
+			read: readTypeFlag,
+		},
+		{
 			name: 'type-flag beta.28',
 			parse: argv => publishedTypeFlag(schema, argv),
-			read: readTypeFlag,
+			read: ({ flags, _ }) => [flags.hello, flags.boolean, flags.age, [..._]],
 		},
 		{
 			name: 'minimist',

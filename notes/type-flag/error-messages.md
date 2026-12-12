@@ -1,6 +1,6 @@
 # Naming the flag in parse errors
 
-Researched 2026-11-05 against type-flag `v5.0.0-beta.20`. Fixed in v5 beta development; the [typeFlag tests](../../tests/specs/type-flag/error-handling.ts) and [getFlag tests](../../tests/specs/get-flag/parsing.ts) specify the behavior.
+Researched 2026-11-05 against type-flag `v5.0.0-beta.20`. Fixed in v5 beta development; the [typeFlag tests](https://github.com/privatenumber/type-flag/blob/v5.0.0-beta.28/tests/specs/type-flag/error-handling.ts) and [getFlag tests](https://github.com/privatenumber/type-flag/blob/v5.0.0-beta.28/tests/specs/get-flag/parsing.ts) specify the behavior.
 
 ## Summary
 
@@ -33,5 +33,5 @@ node `parseArgs` has no type functions, but its own option errors use the same d
 
 ## Decision
 
-- For `typeFlag`, `flagName` is the schema key (`size`, `x`, `orgId`). The message uses the kebab-case long spelling (`--org-id`) or the short spelling for a single-character key (`-x`), regardless of input. See the [typeFlag tests](../../tests/specs/type-flag/error-handling.ts).
-- For `getFlag`, `flagName` is the first long search name, or the first short search name if no long name exists, without dashes. The message uses that exact search spelling with dashes. See the [getFlag tests](../../tests/specs/get-flag/parsing.ts).
+- For `typeFlag`, `flagName` is the schema key (`size`, `x`, `orgId`). The message uses the kebab-case long spelling (`--org-id`) or the short spelling for a single-character key (`-x`), regardless of input. See the [typeFlag tests](https://github.com/privatenumber/type-flag/blob/v5.0.0-beta.28/tests/specs/type-flag/error-handling.ts).
+- For `getFlag`, `flagName` is the first long search name, or the first short search name if no long name exists, without dashes. The message uses that exact search spelling with dashes. See the [getFlag tests](https://github.com/privatenumber/type-flag/blob/v5.0.0-beta.28/tests/specs/get-flag/parsing.ts).

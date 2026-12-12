@@ -5,24 +5,22 @@
  * $ node --conditions=development ./examples/custom-type.ts --size medium
  */
 
+import process from 'node:process';
 import { typeFlag } from '#type-flag';
 
 const possibleSizes = ['small', 'medium', 'large'] as const;
 
-type Sizes = typeof possibleSizes[number];
-
-const Size = (size: Sizes) => {
-	if (!possibleSizes.includes(size)) {
+const parseSize = (size: string) => {
+	const match = possibleSizes.find(value => value === size);
+	if (!match) {
 		throw new Error(`Invalid size: "${size}"`);
 	}
 
-	return size;
+	return match;
 };
 
 const parsed = typeFlag({
-	size: {
-		type: Size,
-	},
-});
+	size: parseSize,
+}, process.argv.slice(2));
 
 console.log(parsed.flags);

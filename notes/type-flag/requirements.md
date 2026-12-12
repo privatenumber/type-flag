@@ -30,7 +30,7 @@ The last input gives `name: ''` and a separate unknown flag `help`. Consuming ev
 
 These constraints apply before aggregation. They do not require every typed parse to allocate a token log, or every consumer to import a selector grammar.
 
-## Internal scanner
+## Scanner
 
 The [scanner](../../src/scan.ts) reads one option or argument at a time. A router can stop at `test` in the example above and resume with the child command's schema. Both scans use indices into the original input, so diagnostics can point to the right argument without reconstructing it.
 
@@ -40,11 +40,17 @@ For `-ab=c`, a declaration of the whole spelling wins, then a declaration of `-a
 
 ## Typed parser
 
-The [internal parser](../../src/parser.ts) prepares the spelling lookup once for callers that parse many commands with the same schema. It keeps a separate list of flags that need a default or an empty array. A call visits that list even for empty input, but it skips absent scalar flags without defaults. Those keys are optional in the inferred result.
+The [parser](../../src/parser.ts) prepares the spelling lookup once for callers that parse many commands with the same schema. It keeps a separate list of flags that need a default or an empty array. A call visits that list even for empty input, but it skips absent scalar flags without defaults. Those keys are optional in the inferred result.
 
 Each call owns its result arrays. Mutable defaults require a factory so callers can construct fresh values without the parser guessing how to clone them. A converter can return `undefined` deliberately, so the parser checks whether the key exists before applying a default.
 
 The parser converts each occurrence as it arrives. For `--count=bad --count=2`, the first conversion fails even though the last value would otherwise win. Only unknown options retain their tokens in a successful result. Without a declaration, the parser cannot tell whether `file` in `--unknown file` is a value, so it leaves `file` positional. Callers that need every spelling in order can use the scanner directly. See the [parser tests](../../tests/specs/parser.ts).
+
+## Package boundary
+
+Use one [ESM entry point](../../src/index.ts) with standalone exports. None needs a runtime dependency. Reconsider subpaths if an extension adds a runtime dependency or prevents browser bundling.
+
+Build without `pkgroll --minify`: preserving function names emitted top-level calls that kept unrelated code in a spelling-only consumer. Check the built package with `pnpm build` followed by `pnpm -C benchmarks run size`. On Node 24.13.1 with esbuild 0.28.1 targeting ES2022, the [browser consumers](../../benchmarks/size.js) measured `flagNameToKebab (checkout) 293 bytes minified` and `typeFlag (checkout) 3322 bytes minified`. The beta.28 consumers measured 5001 and 6900 bytes respectively. These compare whole versions, including parser changes. Before enabling build-time minification, check the emitted consumers for retained features again.
 
 ## Extension boundaries
 

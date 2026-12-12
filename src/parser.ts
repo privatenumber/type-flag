@@ -1,5 +1,5 @@
 import { scan, type Option, type Token } from './scan.ts';
-import { flagNameToKebab } from './utils.ts';
+import { flagNameToKebab } from './flag-name-to-kebab.ts';
 
 type Converter = ((value: string) => unknown) & { readonly '~standard'?: never };
 type Input = Converter | readonly [Converter];

@@ -58,20 +58,6 @@ export interface StandardSchemaV1<Input = unknown, Output = Input> {
 /* eslint-enable @typescript-eslint/no-namespace */
 
 /**
- * Detect a Standard Schema (Zod, Valibot, ArkType, ...). Used to accept schemas
- * directly as flag types, and exported so tools built on type-flag can apply the
- * same check when introspecting flag definitions.
- */
-export const isStandardSchema = (
-	value: unknown,
-): value is StandardSchemaV1 => (
-	// Some schemas (e.g. ArkType) are callable, so check functions too
-	(typeof value === 'object' || typeof value === 'function')
-	&& value !== null
-	&& '~standard' in value
-);
-
-/**
  * Adapt a Standard Schema (Zod, Valibot, ArkType, ...) into a parser function.
  *
  * Flag parsing is synchronous, so schemas that validate asynchronously throw.

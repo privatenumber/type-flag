@@ -1,6 +1,6 @@
 # `ignore` and flag values
 
-Researched 2026-11-05 against type-flag `v5.0.0-beta.20` and `4.5.2`. Fixed in the v5 beta; see the [ignore tests](../../tests/specs/type-flag/parsing.ts).
+Researched 2026-11-05 against type-flag `v5.0.0-beta.20` and `4.5.2`. Fixed in the v5 beta; see the [ignore tests](https://github.com/privatenumber/type-flag/blob/v5.0.0-beta.28/tests/specs/type-flag/parsing.ts).
 
 ## Summary
 
@@ -28,7 +28,7 @@ Expected: `argv: ['--name', 'x']`, with `x` never parsed. type-flag knows from t
 
 ## Decision
 
-When `ignore` returns true for a defined flag that would take the next token as its value, skip that next token too and leave both in argv. The iterator decides whether the next token is a value, including dash-digit values, so flags and the `--` delimiter keep their normal precedence. The [ignore tests](../../tests/specs/type-flag/parsing.ts) cover the value, flag, alias group, Boolean, end-of-input, and delimiter cases.
+When `ignore` returns true for a defined flag that would take the next token as its value, skip that next token too and leave both in argv. The iterator decides whether the next token is a value, including dash-digit values, so flags and the `--` delimiter keep their normal precedence. The [ignore tests](https://github.com/privatenumber/type-flag/blob/v5.0.0-beta.28/tests/specs/type-flag/parsing.ts) cover the value, flag, alias group, Boolean, end-of-input, and delimiter cases.
 
 ## Unknown flags: cannot be fixed
 
