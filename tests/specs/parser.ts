@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { expectTypeOf } from 'expect-type';
 import { describe, test } from 'manten';
-import { createParser, typeFlag } from '../../src/parser.ts';
+import { createParser, typeFlag } from '#type-flag';
 
 describe('typed parser', () => {
 	test('combines aliases and grouped options in input order', () => {

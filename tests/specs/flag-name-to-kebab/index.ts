@@ -1,6 +1,5 @@
 import { test, expect } from 'manten';
-import { typeFlag } from '#type-flag';
-import { flagNameToKebab } from '#type-flag/internal';
+import { flagNameToKebab, typeFlag } from '#type-flag';
 
 test('combining marks stay attached at lowercase boundaries', () => {
 	for (const [name, expected] of [['éFlag', 'é-flag'], ['aÉclair', 'a-éclair']]) {
@@ -28,7 +27,7 @@ test('Unicode kebab spelling collides with an equivalent schema key', () => {
 	expect(() => typeFlag({
 		aÉ: Boolean,
 		'a-é': Boolean,
-	}, [])).toThrow('Duplicate flags named "a-é"');
+	}, [])).toThrow('Duplicate option: --a-é');
 });
 
 test('Unicode case and number boundaries', () => {

@@ -5,6 +5,7 @@
  * $ node --conditions=development ./examples/count-flags.ts -vvv
  */
 
+import process from 'node:process';
 import { typeFlag } from '#type-flag';
 
 const parsed = typeFlag({
@@ -12,6 +13,6 @@ const parsed = typeFlag({
 		type: [Boolean],
 		alias: 'v',
 	},
-});
+}, process.argv.slice(2));
 
 console.log(parsed.flags.verbose.length);

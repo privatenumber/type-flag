@@ -2,7 +2,7 @@
 
 Start with the [consumer requirements](./requirements.md) for the parser redesign. The [argv survey](../argv/README.md) records how other parsers resolve ambiguous inputs.
 
-The [internal scanner](./requirements.md#internal-scanner) determines which arguments belong to each option before a consumer converts values or selects a command.
+The [scanner](./requirements.md#scanner) determines which arguments belong to each option before a consumer converts values or selects a command.
 
 The [typed parser](./requirements.md#typed-parser) separates schema preparation from the results of each call.
 

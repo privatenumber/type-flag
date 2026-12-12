@@ -1,5 +1,5 @@
 import { describe, test, expect } from 'manten';
-import { scan, type Grammar } from '../../src/scan.ts';
+import { scan, type Grammar } from '#type-flag';
 
 const grammar: Grammar = {
 	options: new Map([
