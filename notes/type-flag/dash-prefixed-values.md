@@ -1,5 +1,7 @@
 # Dash-prefixed flag values
 
+This note describes the published beta. The [internal scanner](./requirements.md#internal-scanner) takes dash-prefixed values except `--`, so a literal value cannot turn into a switch when the schema changes.
+
 Last verified 2026-11-04 against type-flag [`v5.0.0-beta.19`](https://github.com/privatenumber/type-flag/tree/v5.0.0-beta.19).
 
 ## Summary
