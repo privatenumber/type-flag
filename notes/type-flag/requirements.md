@@ -29,3 +29,11 @@ The last input gives `name: ''` and a separate unknown flag `help`. Consuming ev
 - Keep parsing independent of process state, output, exit and command execution. A caller can supply tokens from an embedded shell and inspect the result without running a command.
 
 These constraints apply before aggregation. They do not require every typed parse to allocate a token log, or every consumer to import a selector grammar.
+
+## Internal scanner
+
+The [scanner](../../src/scan.ts) reads one option or argument at a time. A router can stop at `test` in the example above and resume with the child command's schema. Both scans use indices into the original input, so diagnostics can point to the right argument without reconstructing it.
+
+A required value takes the next argument unless it is `--`. This lets a wrapper accept `--pattern -x` even if it also defines `-x` as a switch. Adding a switch cannot change the meaning of an existing value. The cost is that `--name --help` sets `name` to `--help` and never requests help. The scanner cannot distinguish a typo from a literal string. A consumer that rejects this ambiguity can check whether `valueIndex` points to a separate dash-prefixed argument and suggest `--name=--help` for a literal value.
+
+For `-ab=c`, a declaration of the whole spelling wins, then a declaration of `-ab`, then short-option grouping. This keeps `-ab` and `-ab=c` consistent. When the consumer owns the assignment syntax, `exactOnly` leaves unmatched options intact. The consumer can recognize a bare `--help` and parse `--a[b=c]=d` itself without teaching the scanner about predicates. See the [scanner tests](../../tests/specs/scan.ts) for both modes.
