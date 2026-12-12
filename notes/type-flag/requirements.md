@@ -37,3 +37,11 @@ The [scanner](../../src/scan.ts) reads one option or argument at a time. A route
 A required value takes the next argument unless it is `--`. This lets a wrapper accept `--pattern -x` even if it also defines `-x` as a switch. Adding a switch cannot change the meaning of an existing value. The cost is that `--name --help` sets `name` to `--help` and never requests help. The scanner cannot distinguish a typo from a literal string. A consumer that rejects this ambiguity can check whether `valueIndex` points to a separate dash-prefixed argument and suggest `--name=--help` for a literal value.
 
 For `-ab=c`, a declaration of the whole spelling wins, then a declaration of `-ab`, then short-option grouping. This keeps `-ab` and `-ab=c` consistent. When the consumer owns the assignment syntax, `exactOnly` leaves unmatched options intact. The consumer can recognize a bare `--help` and parse `--a[b=c]=d` itself without teaching the scanner about predicates. See the [scanner tests](../../tests/specs/scan.ts) for both modes.
+
+## Typed parser
+
+The [internal parser](../../src/parser.ts) prepares the spelling lookup once for callers that parse many commands with the same schema. It keeps a separate list of flags that need a default or an empty array. A call visits that list even for empty input, but it skips absent scalar flags without defaults. Those keys are optional in the inferred result.
+
+Each call owns its result arrays. Mutable defaults require a factory so callers can construct fresh values without the parser guessing how to clone them. A converter can return `undefined` deliberately, so the parser checks whether the key exists before applying a default.
+
+The parser converts each occurrence as it arrives. For `--count=bad --count=2`, the first conversion fails even though the last value would otherwise win. Only unknown options retain their tokens in a successful result. Without a declaration, the parser cannot tell whether `file` in `--unknown file` is a value, so it leaves `file` positional. Callers that need every spelling in order can use the scanner directly. See the [parser tests](../../tests/specs/parser.ts).

@@ -4,6 +4,8 @@ Start with the [consumer requirements](./requirements.md) for the parser redesig
 
 The [internal scanner](./requirements.md#internal-scanner) determines which arguments belong to each option before a consumer converts values or selects a command.
 
+The [typed parser](./requirements.md#typed-parser) separates schema preparation from the results of each call.
+
 ## Decisions through 5.0.0-beta.28
 
 These notes explain the published beta. Proposals in them are not part of the release.

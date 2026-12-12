@@ -6,4 +6,5 @@ describe('type-flag', () => {
 	import('./specs/flag-name-to-kebab/index.ts');
 	import('./specs/standard-schema.ts');
 	import('./specs/scan.ts');
+	import('./specs/parser.ts');
 });
