@@ -75,35 +75,56 @@ const resolveSpelling = (
 	if (exact !== undefined || exactOnly) {
 		return {
 			option: exact,
-			end: raw.length,
+			spelling: raw,
 		};
 	}
 
 	// An assignment needs at least one character after the first dash.
 	const equals = raw.indexOf('=', 2);
-	const end = equals === -1 ? raw.length : equals;
-	const option = equals === -1 ? undefined : options.get(raw.slice(0, equals));
+	const spelling = equals === -1 ? raw : raw.slice(0, equals);
+	const option = equals === -1 ? undefined : options.get(spelling);
 	if (option !== undefined || raw[1] === '-') {
 		return {
 			option,
-			end,
+			spelling,
 		};
 	}
 };
 
-/**
- * The required value of the option whose spelling ends at `end` in `args[index]`.
- * Reads the next token only when nothing is attached.
- */
+const resolvePart = (
+	raw: string,
+	offset: number,
+	options: Grammar['options'],
+	single: ReturnType<typeof resolveSpelling>,
+) => {
+	const end = single
+		? single.spelling.length
+		: offset + (raw.codePointAt(offset)! > 0xFF_FF ? 2 : 1);
+	const spelling = single ? single.spelling : `-${raw.slice(offset, end)}`;
+	const option = single ? single.option : options.get(spelling);
+	let attached: string | undefined;
+	if (raw[end] === '=') {
+		attached = raw.slice(end + 1);
+	} else if (option?.takesValue && end < raw.length) {
+		attached = raw.slice(end);
+	}
+	return {
+		end,
+		spelling,
+		option,
+		attached,
+	};
+};
+
+/** Reads the next token only when nothing is attached. */
 const takeValue = (
 	args: readonly string[],
 	index: number,
-	end: number,
+	attached: string | undefined,
 ) => {
-	const raw = args[index];
-	if (end < raw.length) {
+	if (attached !== undefined) {
 		return {
-			value: raw.slice(raw[end] === '=' ? end + 1 : end),
+			value: attached,
 			valueIndex: index,
 		};
 	}
@@ -151,17 +172,12 @@ export function* scan(
 		const single = resolveSpelling(grammar, raw);
 
 		for (let offset = raw[1] === '-' ? 2 : 1; offset < raw.length;) {
-			const end = single
-				? single.end
-				: offset + (raw.codePointAt(offset)! > 0xFF_FF ? 2 : 1);
-			const spelling = single
-				? raw.slice(0, end)
-				: `-${raw.slice(offset, end)}`;
-			const option = single ? single.option : grammar.options.get(spelling);
-			const inline = raw[end] === '=';
+			const {
+				end, spelling, option, attached,
+			} = resolvePart(raw, offset, grammar.options, single);
 
 			if (option?.takesValue) {
-				const { value, valueIndex } = takeValue(args, index, end);
+				const { value, valueIndex } = takeValue(args, index, attached);
 				yield {
 					kind: 'value',
 					raw,
@@ -178,7 +194,6 @@ export function* scan(
 				break;
 			}
 
-			const value = inline ? raw.slice(end + 1) : undefined;
 			yield option === undefined
 				? {
 					kind: 'unknown',
@@ -186,7 +201,7 @@ export function* scan(
 					index,
 					offset,
 					spelling,
-					value,
+					value: attached,
 				}
 				: {
 					kind: 'switch',
@@ -195,10 +210,10 @@ export function* scan(
 					offset,
 					spelling,
 					name: option.name,
-					value,
+					value: attached,
 				};
 
-			if (single || inline) {
+			if (single || attached !== undefined) {
 				break;
 			}
 			offset = end;
