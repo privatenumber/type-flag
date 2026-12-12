@@ -31,7 +31,7 @@ const readFlat = ({
 	hello, boolean, _, age,
 }) => [hello, boolean, age, _];
 
-for (const flagCount of [3, 32]) {
+const cases = [3, 32].flatMap((flagCount) => {
 	const extraFlags = Array.from({ length: flagCount - 3 }, (_, index) => `option${index}`);
 	const schema = {
 		hello: String,
@@ -57,7 +57,7 @@ for (const flagCount of [3, 32]) {
 		alias: { age: 'a' },
 	};
 
-	const cases = [
+	return [
 		{
 			name: 'type-flag checkout',
 			parse: argv => typeFlag(schema, argv),
@@ -90,28 +90,32 @@ for (const flagCount of [3, 32]) {
 			}),
 			read: readFlat,
 		},
-	];
+	].map(({ name, parse, read }) => ({
+		label: `${name} (${flagCount} flags)`,
+		parse,
+		read,
+	}));
+});
 
-	for (const { name, parse, read } of cases) {
-		const label = `${name} (${flagCount} flags)`;
-		// In a shared process, even identical builds favored the first case.
-		if (!process.argv[2]) {
-			execFileSync(process.execPath, [process.argv[1], label], { stdio: 'inherit' });
-			continue;
-		}
-		if (process.argv[2] !== label) {
-			continue;
-		}
-		for (const { argv, expected } of samples) {
-			assert.deepEqual(read(parse(argv.slice())), expected, name);
-		}
-
-		let index = 0;
-		bench(label, () => {
-			const { argv } = samples[index];
-			index = 1 - index;
-			do_not_optimize(parse(argv.slice()));
-		});
-		await run({ throw: true });
+const [, script, selected] = process.argv;
+if (selected === undefined) {
+	// In a shared process, even identical builds favored the first case.
+	for (const { label } of cases) {
+		execFileSync(process.execPath, [script, label], { stdio: 'inherit' });
 	}
+} else {
+	const match = cases.find(({ label }) => label === selected);
+	assert.ok(match, `Unknown benchmark: ${selected}`);
+	const { parse, read } = match;
+	for (const { argv, expected } of samples) {
+		assert.deepEqual(read(parse(argv.slice())), expected, selected);
+	}
+
+	let index = 0;
+	bench(selected, () => {
+		const { argv } = samples[index];
+		index = 1 - index;
+		do_not_optimize(parse(argv.slice()));
+	});
+	await run({ throw: true });
 }
