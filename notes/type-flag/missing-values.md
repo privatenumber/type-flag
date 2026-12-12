@@ -6,7 +6,7 @@ Researched 2026-11-05 against type-flag `v5.0.0-beta.20`.
 
 When a value-taking flag has no value, type-flag gives `""` to the type function, and `NaN` for `Number`. The README lists this as an intentional trade-off. The [Optional Value Flags](../../README.md#optional-value-flags) pattern depends on it: a type function that receives `""` can return `true` for a bare `--string`.
 
-Observed ([results](./argv-survey/results.md#missing-values)):
+Observed ([results](../argv/results.md#missing-values)):
 
 | Behavior | Parsers |
 | --- | --- |

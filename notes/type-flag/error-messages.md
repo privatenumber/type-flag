@@ -8,7 +8,7 @@ Researched 2026-11-05 against type-flag `v5.0.0-beta.20`. Fixed in v5 beta devel
 
 ## Previous behavior
 
-Observed ([results](./argv-survey/results.md#type-flag-probes)):
+Observed ([results](../argv/results.md#type-flag-probes)):
 
 | Input | `message` | `flagName` |
 | --- | --- | --- |
@@ -20,7 +20,7 @@ The JSDoc describes `flagName` as "The flag whose value failed to parse, without
 
 ## Precedent
 
-Of the surveyed parsers whose adapter runs the `size` validator, commander, argparse, and clap name the flag by its definition, not by the typed token. yargs-parser and arg print only the validator's message, `bad size`, with no flag name. minimist, mri, and node `parseArgs` have no type functions, so they do not run the validator ([results](./argv-survey/results.md#error-messages)):
+Of the surveyed parsers whose adapter runs the `size` validator, commander, argparse, and clap name the flag by its definition, not by the typed token. yargs-parser and arg print only the validator's message, `bad size`, with no flag name. minimist, mri, and node `parseArgs` have no type functions, so they do not run the validator ([results](../argv/results.md#error-messages)):
 
 | Parser | Message for `-s bad` |
 | --- | --- |
@@ -29,7 +29,7 @@ Of the surveyed parsers whose adapter runs the `size` validator, commander, argp
 | clap | `invalid value 'bad' for '--size <SIZE>': bad size` |
 | yargs-parser, arg | `bad size` |
 
-node `parseArgs` has no type functions, but its own option errors use the same definition form, such as `Option '-v, --verbose' does not take an argument` ([results](./argv-survey/results.md#boolean-values)).
+node `parseArgs` has no type functions, but its own option errors use the same definition form, such as `Option '-v, --verbose' does not take an argument` ([results](../argv/results.md#boolean-values)).
 
 ## Decision
 

@@ -1,0 +1,31 @@
+# What consumers need before conversion
+
+A command router needs to stop at a command name and resume with a different schema. A wrapper needs the original spelling of each option. An editor that accepts assignments needs to recognize its own names before the parser splits them. A map of converted values cannot serve all three.
+
+## Where the beta loses information
+
+Run this in a directory with `type-flag@5.0.0-beta.28` installed (verified 2026-12-12 on Node.js 26.13.0):
+
+```sh
+node --input-type=module -e '
+import { typeFlag } from "type-flag";
+for (const args of [["--name"], ["--name="], ["--name", ""], ["--a[b=c]=d"], ["--http1.1"], ["--name", "--help"]]) {
+    const input = args.slice();
+    console.log(input, typeFlag({name: String}, args).entries, args);
+}'
+```
+
+The first three inputs all give `[ { type: 'flag', name: 'name', value: '' } ]` and leave `args` empty. A consumer cannot distinguish an omitted value from an explicit empty string. The beta [substitutes an empty string before conversion](https://github.com/privatenumber/type-flag/blob/v5.0.0-beta.28/src/type-flag.ts#L74-L82) and [removes consumed arguments](https://github.com/privatenumber/type-flag/blob/v5.0.0-beta.28/src/type-flag.ts#L191-L195).
+
+The next two inputs give unknown flags named `a[b` and `http1`, with values `c]=d` and `1`. The [first delimiter wins](https://github.com/privatenumber/type-flag/blob/v5.0.0-beta.28/src/argv-iterator.ts#L89-L101). Adding more delimiters cannot tell which `=` belongs to a predicate or whether a dot belongs to a name.
+
+The last input gives `name: ''` and a separate unknown flag `help`. Consuming every following token would instead set `name` to `--help`. A router that handles help must know which rule applies before it selects a command. See [dash-prefixed values](./dash-prefixed-values.md) for the trade-off.
+
+## Design constraints
+
+- Keep tokenized input intact. Preserve the argument index and the part of the token that supplied each name and value. In `-vnfile`, a Boolean `v` and a string `n` share an argument, and `file` belongs to `n`.
+- Stop before interpreting a child command's arguments. In `--output build test -x`, `build` is a value if `output` takes one. Only `test` selects the next schema. A bare `--` ends option recognition.
+- Allow exact spelling and consumer-defined assignment boundaries. `--a[b=c]=d` can assign `d` to `a[b=c]`. Bare `--help` can request help while `--help=text` assigns a value. Preserve order and duplicates so the consumer can reject repeated assignments before acting on a control flag.
+- Keep parsing independent of process state, output, exit and command execution. A caller can supply tokens from an embedded shell and inspect the result without running a command.
+
+These constraints apply before aggregation. They do not require every typed parse to allocate a token log, or every consumer to import a selector grammar.

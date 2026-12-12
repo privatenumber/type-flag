@@ -1,6 +1,6 @@
 # argv survey harness
 
-Runs the same argv cases through several parsers so the notes in [`..`](../README.md) can cite observed behavior. [`results.md`](./results.md) holds the latest output.
+The [survey results](./results.md) compare nine parsers on the same inputs. The type-flag column records `5.0.0-beta.20`. See the [project notes](../type-flag/README.md) for subsequent decisions.
 
 - [`cases.json`](./cases.json): the argv cases, grouped by topic.
 - [`survey.mjs`](./survey.mjs): runs each case through node `parseArgs`, commander, yargs-parser, minimist, mri, arg, type-flag, argparse, and clap. Each adapter approximates one schema (see the comment at the top of the file); the [differences](#adapter-differences) matter when reading results.
@@ -33,7 +33,7 @@ mkdir /tmp/argv-deps-v4 && cd /tmp/argv-deps-v4
 printf '{"private":true}' > package.json
 pnpm add type-flag@4.5.2
 
-cd <repo>/notes/type-flag/argv-survey
+cd <repo>/notes/argv
 CARGO_TARGET_DIR=/tmp/clap-survey-target cargo build --release --manifest-path clap/Cargo.toml
 node survey.mjs /tmp/argv-deps /tmp/clap-survey-target/release/clap-survey
 node type-flag-probes.mjs /tmp/argv-deps-v4

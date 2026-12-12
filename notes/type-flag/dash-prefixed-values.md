@@ -119,7 +119,7 @@ Known trade-off: with a digit alias `-5` defined, `--range -5=3` changed from "a
 
 Researched 2026-11-05. Not shipped.
 
-Outside the value slot, type-flag parses `-5` as the unknown flag `5`: `calc -5` gives `unknownFlags: { 5: [true] }`, and `file -5..10` gives `unknownFlags: { 5: ['.10'] }` ([results](./argv-survey/results.md#standalone-dash-digit)).
+Outside the value slot, type-flag parses `-5` as the unknown flag `5`: `calc -5` gives `unknownFlags: { 5: [true] }`, and `file -5..10` gives `unknownFlags: { 5: ['.10'] }` ([results](../argv/results.md#standalone-dash-digit)).
 
 Parsers split three ways:
 
@@ -140,7 +140,7 @@ Assessment: supported, with moderate demand. A CLI that takes numbers as positio
 
 Researched 2026-11-05.
 
-`--name -- x` gives `name: ""` and `_: ['x']` in type-flag ([results](./argv-survey/results.md#value-slot-double-dash)). POSIX disagrees: the Guideline 7 rationale lists `pr -h --` as an option-argument of `--`. Parsers split:
+`--name -- x` gives `name: ""` and `_: ['x']` in type-flag ([results](../argv/results.md#value-slot-double-dash)). POSIX disagrees: the Guideline 7 rationale lists `pr -h --` as an option-argument of `--`. Parsers split:
 
 - **`--` is the value:** commander.
 - **Error:** node `parseArgs` in strict mode (its default), arg, argparse, clap. With `strict: false`, node `parseArgs` takes `--` as the value (`name: "--"`, positional `x`; Node.js v24.13.1).

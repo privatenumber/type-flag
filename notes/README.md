@@ -2,15 +2,12 @@
 
 Tracked maintainer references for the conventions and decisions that shape type-flag. These notes are not published to npm: `package.json#files` lists only `dist` and `skills`.
 
-## Ownership
-
-The [type-flag/](./type-flag/README.md) folder owns project policy and cross-tool comparisons. It cites upstream specifications and parsers inline, at pinned releases.
-
 ## Index
 
 | Folder | Owns |
 | --- | --- |
-| [type-flag/](./type-flag/README.md) | Parsing policy, comparisons with other argv parsers, and the evidence behind them |
+| [argv](./argv/README.md) | Reproducible parser comparisons, adapter differences and versioned results |
+| [type-flag](./type-flag/README.md) | Consumer requirements and the reasons behind parsing decisions |
 
 ## Evidence
 
