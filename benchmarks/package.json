@@ -2,12 +2,17 @@
 	"private": true,
 	"type": "module",
 	"scripts": {
-		"bench": "node bench.js > benchmarks.txt",
-		"profile": "node --cpu-prof --cpu-prof-name=typeflag.cpuprofile profile.mjs"
+		"bench": "node bench.js",
+		"size": "node size.js",
+		"profile": "node --cpu-prof --cpu-prof-dir=node_modules/.cache --cpu-prof-name=typeflag.cpuprofile profile.js"
 	},
 	"devDependencies": {
 		"arg": "^5.0.2",
+		"esbuild": "0.28.1",
 		"minimist": "^1.2.8",
-		"mitata": "^1.0.34"
+		"mitata": "^1.0.34",
+		"mri": "1.2.0",
+		"type-flag": "workspace:*",
+		"type-flag-beta": "npm:type-flag@5.0.0-beta.28"
 	}
 }

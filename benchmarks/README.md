@@ -1,0 +1,28 @@
+# type-flag benchmarks
+
+Run from the repository root with the Node version in [.nvmrc](../.nvmrc) and the pnpm version in [package.json](../package.json).
+
+```sh
+pnpm install --frozen-lockfile
+pnpm build
+pnpm -C benchmarks run bench
+pnpm -C benchmarks run size
+```
+
+## Parse time
+
+Mitata compares the built checkout, the npm release pinned to `type-flag@5.0.0-beta.28`, minimist, arg, and mri. Each parser gets eight argv tokens for a string flag, a valueless boolean flag, a number passed by short alias, and three positional arguments. The 32-flag run adds 29 unused boolean definitions to the same workload. Minimist and mri infer numbers from tokens.
+
+The harness checks both samples before timing and alternates between them during timing. Each iteration includes a fresh argv copy and consumes the full result. Each parser uses its own result shape and does its normal per-call setup. mri also gets a fresh alias map because it modifies that map during parsing.
+
+## Bundle size
+
+esbuild bundles two minimal consumers per version as minified browser ESM targeting ES2022. One calls `typeFlag` with explicit argv and reads the parsed flags. The other imports `flagNameToKebab` through `./internal`. The script executes each bundle in Node, checks its result, and prints minified and gzip sizes plus each input that contributes bytes to the output.
+
+## CPU profile
+
+```sh
+pnpm -C benchmarks run profile
+```
+
+Open `benchmarks/node_modules/.cache/typeflag.cpuprofile` in a CPU profiler. This command profiles the checkout parser on a larger argv sample.
