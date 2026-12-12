@@ -10,7 +10,7 @@ The previous README listed "does not parse POSIX-style short string values like 
 
 ## Behavior before this decision
 
-Schema: `name` is a string with alias `n`, `verbose` is a boolean with alias `v`, and `count` is a number with alias `c` ([results](./argv-survey/results.md#short-flag-values)). Not every adapter can declare a number: node `parseArgs` declares `count` as a string (so it reports `"5"`), and the minimist and mri adapters declare no type for it ([adapter differences](./argv-survey/README.md#adapter-differences)).
+Schema: `name` is a string with alias `n`, `verbose` is a boolean with alias `v`, and `count` is a number with alias `c` ([results](../argv/results.md#short-flag-values)). Not every adapter can declare a number: node `parseArgs` declares `count` as a string (so it reports `"5"`), and the minimist and mri adapters declare no type for it ([adapter differences](../argv/README.md#adapter-differences)).
 
 | Input | type-flag | getopt rule (parseArgs, commander, argparse, clap) |
 | --- | --- | --- |

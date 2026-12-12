@@ -11,7 +11,7 @@ Start with the smallest set: the documented `false` and its counterpart `true` (
 
 ## Explicit values
 
-Observed ([results](./argv-survey/results.md#boolean-values)):
+Observed ([results](../argv/results.md#boolean-values)):
 
 | Parser | `=false` | `=0` | `=FALSE` | `=no` | `=` (empty) |
 | --- | --- | --- | --- | --- | --- |
@@ -21,7 +21,7 @@ Observed ([results](./argv-survey/results.md#boolean-values)):
 | arg | true | true | true | true | true |
 | parseArgs, commander, argparse, clap | error | error | error | error | error |
 
-The table shows only the boolean result. mri also turns the value of `=0` and `=FALSE` into a positional ([results](./argv-survey/results.md#boolean-values)).
+The table shows only the boolean result. mri also turns the value of `=0` and `=FALSE` into a positional ([results](../argv/results.md#boolean-values)).
 
 The permissive parsers each use one literal with opposite defaults:
 

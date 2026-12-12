@@ -1,10 +1,14 @@
 # type-flag
 
-Parsing policy for type-flag and the evidence behind it. Cross-parser observations come from the [argv survey harness](./argv-survey/README.md) and its [results](./argv-survey/results.md).
+Start with the [consumer requirements](./requirements.md) for the parser redesign. The [argv survey](../argv/README.md) records how other parsers resolve ambiguous inputs.
+
+## Decisions through 5.0.0-beta.28
+
+These notes explain the published beta. Proposals in them are not part of the release.
 
 | Note | Verdict |
 | --- | --- |
-| [Dash-prefixed flag values](./dash-prefixed-values.md) | Shipped in [#91](https://github.com/privatenumber/type-flag/issues/91): `--range -5..10` is a value. Proposed: a standalone `-5` becomes a positional. Kept: `--` right after a flag ends parsing. |
+| [Dash-prefixed flag values](./dash-prefixed-values.md) | `--range -5..10` takes a value. A standalone `-5` is a flag. `--` ends option parsing even after a value-taking flag. |
 | [Short flag values](./short-flag-values.md) | Decision: `-nfoo` and `-c5` give the value to the flag, as POSIX and getopt do. |
 | [Boolean flag values](./boolean-values.md) | Fixed: explicit values accept only `true` and `false`; `--no-x=value` is unknown when `no-x` is not defined. |
 | [Flag names and aliases](./flag-names.md) | Unicode flag starts work; partially consumed groups retain their original order except for removal of a `--` remainder, with documented forwarding limitations. |

@@ -10,7 +10,7 @@ The old registry accepted definitions that could not start a token. The fix reco
 
 The tokenizer only treats a token as a flag when an ASCII word character follows the dashes: `isFlagPattern = /^-{1,2}\w/` ([argv-iterator.ts#L28](https://github.com/privatenumber/type-flag/blob/v5.0.0-beta.20/src/argv-iterator.ts#L28)). After that check, it splits off a value at the first `=`, `:`, or `.`, and reads the remaining characters of a single-dash token one by one as aliases ([argv-iterator.ts#L172-L185](https://github.com/privatenumber/type-flag/blob/v5.0.0-beta.20/src/argv-iterator.ts#L172-L185)). `createRegistry` checks names for whitespace and `.:=`, and checks that aliases are one character, but it does not check either against the tokenizer ([`validateFlagName`](https://github.com/privatenumber/type-flag/blob/v5.0.0-beta.20/src/utils.ts#L127), [`createRegistry`](https://github.com/privatenumber/type-flag/blob/v5.0.0-beta.20/src/utils.ts#L163)).
 
-Observed in both 4.5.2 and 5.0.0-beta.20 ([results](./argv-survey/results.md#type-flag-probes)):
+Observed in both 4.5.2 and 5.0.0-beta.20 ([results](../argv/results.md#type-flag-probes)):
 
 | Definition | Input | Result |
 | --- | --- | --- |
@@ -31,7 +31,7 @@ Inside a group, after an ASCII first character, the result depends on the alias 
 
 So `=`, `.`, and `:` aliases never match. `é` and `-` match only when another alias comes first.
 
-Every other surveyed parser (parseArgs, commander, yargs-parser, minimist, mri, arg, argparse, clap) parses `--über x` and `-é` as flags ([results](./argv-survey/results.md#flag-names)).
+Every other surveyed parser (parseArgs, commander, yargs-parser, minimist, mri, arg, argparse, clap) parses `--über x` and `-é` as flags ([results](../argv/results.md#flag-names)).
 
 ## Specification
 
